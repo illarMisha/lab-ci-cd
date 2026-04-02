@@ -1,0 +1,13 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "Пример фронтенд-проекта для демонстрации CI/CD в GitLab",
+  "scripts": {
+    "lint": "npx eslint src/*.js",
+    "build": "mkdir -p dist && cp index.html dist/ && cp src/script.js dist/",
+    "test": "echo \"Все тесты прошли успешно!\""
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  }
+}

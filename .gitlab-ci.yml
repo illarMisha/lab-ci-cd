@@ -1,0 +1,70 @@
+stages:
+  - preprocess
+  - security
+  - build
+  - deploy
+
+variables:
+  NODE_ENV: production
+  NODE_DOCKER_IMAGE: node:24-slim
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - app/frontend/node_modules/
+
+lint_code:
+  stage: preprocess
+  image: $NODE_DOCKER_IMAGE
+  before_script:
+    - cd app/frontend
+  script:
+    - npm ci
+    - npm run lint
+
+run_tests:
+  stage: preprocess
+  image: $NODE_DOCKER_IMAGE
+  before_script:
+    - cd app/frontend
+  script:
+    - npm ci
+    - npm test
+
+check_dependencies:
+  stage: security
+  image: $NODE_DOCKER_IMAGE
+  before_script:
+    - cd app/frontend
+  script:
+    - npm ci
+    - npm audit --audit-level=high
+
+build_project:
+  stage: build
+  image: $NODE_DOCKER_IMAGE
+  before_script:
+    - cd app/frontend
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - app/frontend/dist/
+    expire_in: 1 week
+
+pages:
+  stage: deploy
+  image: alpine:latest
+  needs:
+    - job: build_project
+      artifacts: true
+  script:
+    - mkdir -p public
+    - cp -r app/frontend/dist/* public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
+  when: manual
